@@ -34,6 +34,8 @@ import productGroupsRoute from './routes/productGroups';
 import reportRoute from './routes/report';
 import approveRoute from "./routes/approve";
 import warehouseRoute from './routes/warehouse'
+import apiKeyRoute from './routes/api-keys';
+import openApiRoute from './routes/open-api';
 
 const app: express.Express = express();
 
@@ -146,6 +148,9 @@ let dbConnection: MySqlConnectionConfig = {
   multipleStatements: true
 }
 
+// Open API (X-API-Key) ใช้ pool อ่านอย่างเดียวของตัวเอง จึง mount ก่อน middleware ที่สร้าง Knex ต่อ request
+app.use('/open/v1', openApiRoute);
+
 app.use((req, res, next) => {
   req.db = Knex({
     client: 'mysql',
@@ -181,6 +186,7 @@ app.use('/holiday', auth, holidayRoute);
 app.use('/product-groups', auth, productGroupsRoute);
 app.use('/report', auth, reportRoute);
 app.use('/warehouses', auth, warehouseRoute);
+app.use('/api-keys', auth, apiKeyRoute);
 
 app.use('/', indexRoute);
 
